@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Holos Ventures ~ Community Capital Dashboard v10</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #111213; --bg2: #1a1b1d; --bg3: #222426;
+  --text:  #e8e6e1; --text2: #9a9894; --text3: #5c5b58;
+  --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.14);
+  --pu: #AFA9EC; --pu-bg: #1e1a4a; --pu-text: #CECBF6; --pu-solid: #6C63D4;
+  --gr: #5DCAA5; --gr-bg: #082e24; --gr-text: #9FE1CB; --gr-solid: #27a078;
+  --am: #EF9F27; --am-bg: #2e1a02; --am-text: #FAC775; --am-solid: #c47d10;
+  --rd: #F09595; --rd-bg: #2e0f0f; --rd-text: #F7C1C1; --rd-solid: #c94040;
+  --bl: #85B7EB; --bl-bg: #071e38; --bl-text: #B5D4F4; --bl-solid: #3a7fc1;
+  --tl: #5bcbd4; --tl-bg: #062428; --tl-text: #a0e8ed;
+  --radius: 8px; --radius-lg: 12px;
+  --font: 'DM Sans', system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.5;padding:0 0 5rem}
+
+header{background:rgba(17,18,19,0.92);backdrop-filter:blur(12px);border-bottom:0.5px solid var(--border);padding:.85rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:28px;height:28px;background:var(--pu-solid);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.logo-text{font-size:14px;font-weight:500;color:var(--text)}
+.logo-sub{font-size:11px;color:var(--text3);margin-left:2px}
+.header-right{font-size:11px;color:var(--text3)}
+
+.container{max-width:1260px;margin:0 auto;padding:1.5rem 2rem}
+.page-title{font-size:22px;font-weight:400;margin-bottom:4px;letter-spacing:-.01em}
+.page-sub{font-size:12px;color:var(--text2);margin-bottom:1.5rem;line-height:1.7}
+
+.panel{background:var(--bg2);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:1rem;border:0.5px solid var(--border)}
+.ptitle{font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:12px}
+
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:16px}
+.ctrl label{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:5px;margin-bottom:5px;flex-wrap:nowrap;white-space:nowrap}
+.ctrl-val-inline{font-size:12px;font-weight:500;color:var(--pu);font-family:'DM Mono',monospace;margin-left:auto;white-space:nowrap}
+.ctrl-row{display:flex;align-items:center;gap:8px}
+.ctrl-row input[type=range]{flex:1;accent-color:var(--pu-solid);height:4px;cursor:pointer}
+
+.member-slider-wrap{background:var(--bg2);border-radius:var(--radius-lg);padding:14px 18px;margin-bottom:1rem;border:0.5px solid var(--border);display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.member-slider-label{font-size:11px;color:var(--text2);white-space:nowrap;flex-shrink:0}
+.member-slider-val{font-size:20px;font-weight:500;font-family:'DM Mono',monospace;color:var(--pu);min-width:130px}
+.member-slider-sub{font-size:10px;color:var(--text3);margin-top:1px}
+.member-slider-input{flex:1;min-width:220px;accent-color:var(--pu-solid);height:6px;cursor:pointer}
+
+.sl{font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin:1.5rem 0 10px;display:flex;align-items:center;gap:8px}
+.sl::after{content:'';flex:1;height:0.5px;background:var(--border)}
+
+/* KPIs — 4+3 grid */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.kpis{grid-template-columns:1fr}}
+.kpi{background:var(--bg2);border-radius:var(--radius-lg);padding:16px 18px;border:0.5px solid var(--border);border-top:2.5px solid var(--border);position:relative;cursor:help;display:flex;flex-direction:column;gap:3px}
+.kpi-l{font-size:9px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);line-height:1.4;margin-bottom:2px}
+.kpi-v{font-size:26px;font-weight:400;font-family:'DM Mono',monospace;line-height:1.1;letter-spacing:-.02em}
+.kpi-s{font-size:10.5px;color:var(--text3);line-height:1.5;margin-top:2px}
+.kpi-delta{font-size:9.5px;font-weight:500;margin-top:4px;padding:2px 7px;border-radius:6px;display:inline-block;width:fit-content}
+.kpi.pe{border-top-color:var(--pu-solid)}
+.kpi.hedge{border-top-color:var(--am-solid)}
+.kpi.debt{border-top-color:var(--tl)}
+.kpi.profit{border-top-color:var(--gr-solid)}
+
+/* runway */
+.runway-banner{border-radius:var(--radius-lg);padding:14px 18px;margin-bottom:.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;border:0.5px solid var(--border)}
+.rb-item .rb-label{font-size:10px;color:var(--text3);margin-bottom:4px}
+.rb-item .rb-val{font-size:20px;font-weight:400;font-family:'DM Mono',monospace;letter-spacing:-.01em}
+.rb-item .rb-sub{font-size:10px;color:var(--text3);margin-top:2px}
+.runway-ok{background:var(--gr-bg);border-color:rgba(93,202,165,.25)}
+.runway-warn{background:var(--am-bg);border-color:rgba(239,159,39,.25)}
+.runway-danger{background:var(--rd-bg);border-color:rgba(240,149,149,.25)}
+.runway-flag{font-size:11px;font-weight:500;grid-column:1/-1;display:flex;align-items:center;gap:6px;padding-top:4px;border-top:0.5px solid var(--border)}
+
+/* launch ramp */
+.ramp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1rem}
+@media(max-width:700px){.ramp-grid{grid-template-columns:1fr}}
+.ramp-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px}
+.ramp-yr{font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.ramp-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:10px}
+.ramp-seed{display:inline-block;font-size:9px;padding:2px 8px;border-radius:6px;margin-bottom:8px;font-weight:500}
+
+/* section cards */
+.section-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:1rem}
+.scard{border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;background:var(--bg2)}
+.scard-hdr{display:flex;align-items:center;gap:7px;margin-bottom:10px;flex-wrap:wrap}
+.sdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.scard-title{font-size:12px;font-weight:500;color:var(--text)}
+.chip{font-size:9px;padding:2px 8px;border-radius:6px;font-weight:500}
+.chip-pu{background:var(--pu-bg);color:var(--pu-text)}
+.chip-gr{background:var(--gr-bg);color:var(--gr-text)}
+.chip-am{background:var(--am-bg);color:var(--am-text)}
+.chip-tl{background:var(--tl-bg);color:var(--tl-text)}
+.chip-bl{background:var(--bl-bg);color:var(--bl-text)}
+.row{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0}
+.rk{font-size:11px;color:var(--text2);line-height:1.4}
+.rv{font-size:11px;font-weight:500;color:var(--text);font-family:'DM Mono',monospace}
+.rv.pu{color:var(--pu)}.rv.gr{color:var(--gr)}.rv.am{color:var(--am)}.rv.rd{color:var(--rd)}.rv.bl{color:var(--bl)}.rv.tl{color:var(--tl)}
+.sdiv{border-top:0.5px solid var(--border);margin:7px 0}
+.snote{font-size:10px;color:var(--text3);font-style:italic;margin-top:5px;line-height:1.6}
+
+.pl-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+@media(max-width:600px){.pl-grid{grid-template-columns:1fr}}
+.pl-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:0.5px solid var(--border)}
+.pl-k{font-size:11px;color:var(--text2)}
+.pl-v{font-size:11px;font-weight:500;font-family:'DM Mono',monospace}
+.pl-total{display:flex;justify-content:space-between;padding:10px 0 4px;margin-top:6px;border-top:0.5px solid var(--border2)}
+.pl-tk{font-size:13px;font-weight:500}
+.pl-tv{font-size:20px;font-weight:400;font-family:'DM Mono',monospace;letter-spacing:-.01em}
+
+.chart-w{position:relative;width:100%;height:270px;margin-bottom:1rem}
+.leg{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:8px}
+.leg-i{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.leg-sq{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+
+.tw{overflow-x:auto;margin-bottom:.5rem}
+table{width:100%;border-collapse:collapse;font-size:11px;min-width:980px}
+th{font-size:9.5px;font-weight:500;color:var(--text3);text-align:right;padding:7px 8px;border-bottom:0.5px solid var(--border);white-space:nowrap;letter-spacing:.03em;text-transform:uppercase}
+th:first-child{text-align:left}
+td{padding:6px 8px;text-align:right;border-bottom:0.5px solid var(--border);color:var(--text);white-space:nowrap;font-family:'DM Mono',monospace;font-size:10.5px}
+td:first-child{text-align:left;font-weight:400;font-family:var(--font);font-size:11px}
+tr.hl td{background:var(--bg3)}
+tr:last-child td{border-bottom:none}
+
+.fn{font-size:10px;color:var(--text3);line-height:1.9;border-top:0.5px solid var(--border);padding-top:12px;margin-top:8px}
+.fn sup{font-size:8px}
+
+.has-tip{position:relative;cursor:help;display:inline-flex;align-items:center}
+.tip-icon{font-size:11px;color:var(--text3);margin-left:3px;opacity:.6}
+.tooltip{display:none;position:absolute;z-index:9999;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius);padding:9px 11px;font-size:10.5px;color:var(--text2);line-height:1.75;width:250px;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);pointer-events:none;font-family:var(--font);box-shadow:0 8px 32px rgba(0,0,0,.7)}
+.has-tip:hover .tooltip,.has-tip:focus .tooltip{display:block}
+/* Table header tooltips */
+th.has-tip{cursor:help;text-decoration:underline dotted;text-underline-offset:2px}
+th .tooltip{width:200px;left:0;transform:none}
+/* Ramp card row tooltips */
+.rk.has-tip{cursor:help}
+.rk .tooltip{width:220px;left:0;transform:none;bottom:calc(100% + 4px)}
+
+/* Narrative sections */
+.narrative{margin-bottom:2rem}
+.narrative-opening{background:linear-gradient(135deg,rgba(108,99,212,0.08) 0%,rgba(39,160,120,0.06) 100%);border:0.5px solid rgba(108,99,212,0.2);border-radius:var(--radius-lg);padding:28px 32px;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.narrative-opening::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--pu-solid),var(--gr-solid),var(--am-solid))}
+.narrative-from{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:16px}
+.narrative-opening p{font-size:14px;line-height:1.85;color:var(--text2);margin-bottom:12px}
+.narrative-opening p:last-child{margin-bottom:0}
+.narrative-opening p strong{color:var(--text);font-weight:500}
+.narrative-sig{font-size:13px;color:var(--text3);font-style:italic;margin-top:16px}
+
+.narrative-block{margin-bottom:1.5rem}
+.narrative-block-title{font-size:11px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--pu);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.narrative-block-title::after{content:'';flex:1;height:0.5px;background:linear-gradient(90deg,rgba(108,99,212,0.3),transparent)}
+.narrative-block p{font-size:13px;line-height:1.85;color:var(--text2);margin-bottom:8px}
+.narrative-block p:last-child{margin-bottom:0}
+.narrative-block p strong{color:var(--text);font-weight:500}
+.narrative-block p em{color:var(--pu);font-style:normal;font-weight:500}
+
+.narrative-closing{background:linear-gradient(135deg,rgba(39,160,120,0.07) 0%,rgba(108,99,212,0.07) 100%);border:0.5px solid rgba(39,160,120,0.2);border-radius:var(--radius-lg);padding:28px 32px;margin-top:2rem;position:relative;overflow:hidden}
+.narrative-closing::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gr-solid),var(--pu-solid),var(--am-solid))}
+.narrative-closing p{font-size:13.5px;line-height:1.9;color:var(--text2);margin-bottom:12px}
+.narrative-closing p:last-child{margin-bottom:0}
+.narrative-closing p strong{color:var(--text);font-weight:500}
+.narrative-closing .milestone{color:var(--gr);font-weight:500}
+.narrative-closing-sig{font-size:15px;color:var(--text);font-style:italic;margin-top:20px;padding-top:16px;border-top:0.5px solid var(--border)}
+
+/* Slider narrative blocks — inline between sections */
+.slider-narrative{background:var(--bg2);border-left:2px solid var(--pu-solid);border-radius:0 var(--radius) var(--radius) 0;padding:10px 14px;margin-bottom:1rem;font-size:12px;line-height:1.75;color:var(--text2)}
+.slider-narrative strong{color:var(--text);font-weight:500}
+.slider-narrative em{color:var(--pu);font-style:normal}
+.runway-tbl{overflow-x:auto;margin-bottom:1rem}
+.runway-tbl table{width:100%;min-width:580px;font-size:11px;border-collapse:collapse;table-layout:fixed}
+.runway-tbl th{font-size:9.5px;font-weight:500;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;padding:7px 10px;text-align:right;border-bottom:0.5px solid var(--border);white-space:nowrap}
+.runway-tbl th:first-child{text-align:left;width:160px}
+.runway-tbl th:not(:first-child){width:100px}
+.runway-tbl td{padding:6px 10px;text-align:right;border-bottom:0.5px solid var(--border);font-family:'DM Mono',monospace;font-size:10.5px;color:var(--text);white-space:nowrap}
+.runway-tbl td:first-child{text-align:left;font-family:var(--font);color:var(--text2)}
+
+/* sim section */
+.sim-profile{margin-bottom:2.5rem}
+.sim-profile-hdr{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.sim-cards{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.sim-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:10px;padding:11px 14px;min-width:170px;flex:1}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark"><i class="ti ti-circles-relation" style="font-size:16px"></i></div>
+    <span class="logo-text">Holos Ventures</span>
+    <span class="logo-sub">~ Community Capital Dashboard v10</span>
+  </div>
+  <div class="header-right" style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
+    <span style="font-size:11px;color:var(--text3)">Authored by David Gaian · Founder &amp; CVO, Holos Ventures</span>
+    <span style="font-size:10px;color:var(--text3);opacity:.6">Confidential · For leadership use only · © 2026 Holos Ventures LLC</span>
+  </div>
+</header>
+
+<div class="container">
+<p class="page-title">Holos Ventures ~ Community Capital Dashboard</p>
+<p class="page-sub">PE buy &amp; hold · PE market making · regenerative hedge · debt book · runway &amp; profitability — community funds under Holos advisory · v10</p>
+
+<!-- Opening Narrative -->
+<div class="narrative-opening">
+  <div class="narrative-from">From David · To the team — Yoni, Adam, Benjamin, Josh</div>
+  <p>What you're looking at is the first time the community investments portfolio has been fully rendered as a first, but working, draft of a living, breathing interactive capital portfolio model.</p>
+  <p>I've been carrying the shape of this in my head for years, and watching it come to life in this form <strong>(after working with Claude on this over just 1 week and only in off hours)</strong> — numbers that move, scenarios that compound, a membership story that starts at one hundred people and a thousand people and scales toward something genuinely historic — is one of the more quietly extraordinary moments of this journey for me.</p>
+  <p>Before you start moving sliders, I want to share how I think about what we've built here, and why I believe the numbers you're about to explore are not just plausible — they're conservative.</p>
+</div>
+
+<!-- Mental Model -->
+<div class="narrative-block">
+  <div class="narrative-block-title">Before the sliders — the mental model</div>
+  <p>We are not building a fund. We're not building a platform. We're building a new relationship between community and capital — one where the people who generate the wealth are the same people who <strong>(via qualified representation)</strong> direct it, benefit from it, and compound it together over time.</p>
+  <p>Every slider in this model represents a real lever in that relationship. Some of them we control — our deal cycle speed, our operational efficiency, how much we spend before launch. Some of them the market controls — interest rates, portco growth, hedge performance. And some of them reflect the choices our members make — how much they allocate, how much risk they're comfortable with, how long they stay.</p>
+  <p>The most important thing to understand before you touch anything: <strong>this model is designed to be conservative.</strong> The assumptions we've built in — 30% effective CAGR on community capital, 90-day MM cycles, 25% portco growth — are defensible in peer-reviewed data and real-world benchmarks. When you move a slider toward more aggressive territory, you're not fantasizing. You're exploring what happens when things go from good — that's <em>"Holos good"</em> — to better, to best.</p>
+</div>
+
+<!-- Member count slider -->
+<div class="slider-narrative">
+  <strong>Member count — the most powerful number in this model.</strong> Nothing here matters more than this slider. Members bring capital, and capital is what every other number multiplies against. But the relationship between member count and Holos profitability is <em>not linear</em>. Our fixed costs grow slowly. Our revenue grows fast. Watch what happens when you move from 1,000 to 10,000 — that's not 10× the business, it's closer to 30× the profitability. Every early member is disproportionately valuable to the mission.
+</div>
+<div class="member-slider-wrap">
+  <div>
+    <div class="member-slider-label">Member cohort</div>
+    <div class="member-slider-val" id="memberval">1,000 members</div>
+    <div class="member-slider-sub" id="membersub">2026 beta target range</div>
+  </div>
+  <input type="range" class="member-slider-input" id="memberslider" min="0" max="109" value="0">
+  <div style="font-size:10px;color:var(--text3);max-width:200px;line-height:1.6">
+    0–1K in 100s · 1K–10K in 1K steps · 10K–100K in 10K steps · 100K–500K in 100K steps
+  </div>
+</div>
+
+<!-- Global inputs -->
+<div class="slider-narrative" style="border-left-color:var(--am-solid)">
+  <strong>The instrument panel — your levers, your story.</strong> The sliders below control every variable in the model. A few things to orient you: <em>Year horizon</em> — start at Year 5 for the board story, drop to Year 1 to stress-test launch. <em>CFUHA override</em> — use this to model scenarios where capital arrives faster than membership, such as a high-net-worth cohort or a strategic partner routing institutional funds through Holos. <em>PE portco growth</em> — 25% is our conservative baseline; 15% is a headwind year, 35% is what impact tech actually delivered in its best years. <em>MM cycle days</em> — shorter cycles mean more annual turns on our highest-margin engine; 60 days is achievable at scale. <em>Hedge rates</em> — all three strategies run simultaneously; members receive their 30%/yr guaranteed hurdle before Holos earns a dollar. <em>Pre-launch burn</em> — set this honestly; the reserve exists to absorb it. <em>Min opex floor</em> — the gap between this and gross revenue is where our margin lives.
+</div>
+<div class="panel">
+  <div class="ptitle">Global model inputs — hover any label for explanation</div>
+  <div class="ctrls">
+    <div class="ctrl"><label class="has-tip">Year horizon <i class="ti ti-info-circle tip-icon"></i><span class="tooltip">Project all outputs from Year 1 to the selected horizon.</span><span class="ctrl-val-inline" id="yrv">Yr 5</span></label><div class="ctrl-row"><input type="range" id="yr" min="1" max="10" value="5" step="1"></div></div>
+    <div class="ctrl"><label class="has-tip">CFUHA override <i class="ti ti-info-circle tip-icon"></i><span class="tooltip">Manually override total Community Funds Under Holos Advisory. When set above zero, replaces the members × avg-allocation derived figure. Use to model scenarios where CFUHA grows faster or slower than membership implies. Set to 0 to use auto-calculated value.</span><span class="ctrl-val-inline" id="cfuhaov">Auto</span></label><div class="ctrl-row"><input type="range" id="cfuhaoverride" min="0" max="2000000000" value="0" step="10000000"></div></div>
+    <div class="ctrl"><label class="has-tip">US Prime rate <i class="ti ti-info-circle tip-icon"></i><span class="tooltip">Current US Prime lending rate. Drives alt home mortgage rates (prime+2%) and debt pricing. Currently ~5.5%.</span><span class="ctrl-val-inline" id="primev">5.50%</span></label><div class="ctrl-row"><input type="range" id="prime" min="3" max="10" value="5.5" step="0.25"></div></div>
+    <div class="ctrl"><label class="has-tip">PE portco growth/yr <i class="ti ti-info-circle tip-icon"></i><span class="tooltip">Annual appreciation assumed for PE companies in B&H and MM portfolios.</span><span class="ctrl-val-inline" id="pegrowv">25%</span></label><div class="ctrl-row"><input type="range" id="pegrow" min="10" max="40" value="25" step="5"></div></div>
+    <div class="ctrl"><label class="has-tip">MM cycle (days) <i class="ti ti-info-circle tip-icon"></i><span class="tooltip">Average days from opening a secondary MM deal to closing. Shorter = more annual turns.</span><span class="ctrl-val-inline" id="mmcyclev">90d</span></label><div class="ctrl-row"><input type="range" id="mmcycle" min="45" max="120" value="90" step="15"></div></div>
+    <div class="ctrl"><label class="has-tip">Hedge high (%/mo) <i class="ti ti-info-circle tip-icon"></i><span class="tooltip">Monthly return target for the high-risk regenerative hedge strategy. ESG-filtered: Forex, equity futures, commodities, options. Never long fossil fuels or short renewables.</span><span class="ctrl-val-inline" id="hhv">5.0%</span></label><div class="ctrl-row"><input type="range" id="hh" min="2" max="7" value="5" step="0.5"></div></div>
+    <div class="ctrl"><label class="has-tip">Hedge medium (%/mo) <i class="ti ti-info-circle tip-icon"></i><span class="tooltip">Monthly return target for the medium-risk regenerative hedge strategy.</span><span class="ctrl-val-inline" id="hmv">3.5%</span></label><div class="ctrl-row"><input type="range" id="hm" min="1.5" max="5" value="3.5" step="0.5"></div></div>
+    <div class="ctrl"><label class="has-tip">Hedge conservative (%/mo) <i class="ti ti-info-circle tip-icon"></i><span class="tooltip">Monthly return target for the conservative regenerative hedge strategy.</span><span class="ctrl-val-inline" id="hlv">1.7%</span></label><div class="ctrl-row"><input type="range" id="hl" min="0.5" max="3" value="1.7" step="0.1"></div></div>
+    <div class="ctrl"><label class="has-tip">Pre-launch burn/yr <i class="ti ti-info-circle tip-icon"></i><span class="tooltip">Annual operating cost during 2026 pre-launch / beta year — before meaningful revenue. Covers staff, tech, compliance, legal, development. Range: $4M–$6M.</span><span class="ctrl-val-inline" id="burnv">$5.0M</span></label><div class="ctrl-row"><input type="range" id="burn" min="3000000" max="7000000" value="5000000" step="250000"></div></div>
+    <div class="ctrl"><label class="has-tip">Min opex floor/yr <i class="ti ti-info-circle tip-icon"></i><span class="tooltip">Minimum annual operating cost once launched — covers staff, systems, licensing, compliance. Floor applied once revenue begins (2027+).</span><span class="ctrl-val-inline" id="opexfloorv">$1.5M</span></label><div class="ctrl-row"><input type="range" id="opexfloor" min="500000" max="5000000" value="1500000" step="250000"></div></div>
+  </div>
+</div>
+
+<!-- Launch ramp section -->
+<div class="slider-narrative" style="border-left-color:var(--gr-solid)">
+  <strong>The three-year launch ramp — how we get from here to there.</strong> 2026 is our proving ground: beta members, one pillar, one seed tranche, one year to demonstrate that the model works before we open the doors fully. 2027 is our launch: all three pillars live on day one, a community crowdfunding round that makes our earliest members into early owners, and a membership ramp toward 2–3,000 people. 2028 is when the thesis becomes undeniable: 10,000 members, $500M+ in CFUHA, and the third seed tranche from strategic partners who've watched us execute. Each year builds on the last. None of them are a leap of faith — they are a sequence of deliberate, executable steps.
+</div>
+<div class="sl">Launch ramp — 2026 · 2027 · 2028</div>
+<div class="ramp-grid" id="rampsec"></div>
+
+<!-- Runway -->
+<div class="sl">Runway &amp; capital reserve <span class="has-tip" tabindex="0" style="margin-left:2px"><i class="ti ti-info-circle" style="font-size:11px;color:var(--text3)"></i><span class="tooltip" style="width:270px">The capital reserve is Holos's protected operating fund — raised in three $5M tranches (Seed-1 2026, Seed-2 2027, Seed-3 2028 at $1.25M/quarter each) and <strong>never deployed into investment strategies</strong>. It covers fixed operating costs during the pre-profitability ramp. Green = sufficient; amber = below 25% remaining; red = exhausted. Primary levers: Pre-launch burn and Min opex floor sliders.</span></span></div>
+<div class="runway-banner" id="runwaybanner"></div>
+<div class="runway-tbl" id="runwaytable"></div>
+
+<!-- KPIs -->
+<div class="slider-narrative" style="border-left-color:var(--pu-solid)">
+  <strong>Key performance indicators — the scorecard.</strong> These eight cards are the headline numbers for your selected cohort and year. Read them left to right, top to bottom: CFUHA tells you the size of the community capital pool. The three PE cards tell you how that capital is working in private equity. Hedge exposure tells you the scale of our trading book. The two debt cards tell you how the largest pillar — 50% of all CFUHA — is deployed and what it returns to members. Net profit tells you where Holos stands. The delta chips (↑↓) show trajectory vs Year 1 — a quick visual of whether things are moving in the right direction.
+</div>
+<div class="sl">Key performance indicators — <span id="kpilabel" style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--text2)">1,000 members · Yr 5</span></div>
+<div class="kpis" id="kpis"></div>
+
+<!-- PE -->
+<div class="sl">Private equity</div>
+<div class="section-grid" id="pesec"></div>
+
+<!-- Hedge -->
+<div class="sl">Regenerative hedge</div>
+<div class="section-grid" id="hedgesec"></div>
+
+<!-- Debt -->
+<div class="sl">Regenerative debt book</div>
+<div class="section-grid" id="debtsec"></div>
+
+<!-- P&L -->
+<div class="sl">Holos P&amp;L</div>
+<div class="scard" id="plcard"></div>
+
+<!-- Chart -->
+<div class="sl">Growth trajectory — CFUHA · net profit · unrealized PE · reserve</div>
+<div class="leg">
+  <span class="leg-i"><span class="leg-sq" style="background:var(--pu-solid)"></span>CFUHA (left)</span>
+  <span class="leg-i"><span class="leg-sq" style="background:var(--gr-solid)"></span>Net profit (right)</span>
+  <span class="leg-i"><span class="leg-sq" style="background:var(--am-solid);opacity:.8"></span>Unrealized PE (left)</span>
+  <span class="leg-i"><span class="leg-sq" style="background:var(--rd-solid);opacity:.8"></span>Reserve (right)</span>
+</div>
+<div class="chart-w"><canvas id="gc"></canvas></div>
+
+<!-- Comparison table -->
+<div class="sl">All-cohort comparison — Yr <span id="tyr">5</span></div>
+<div class="tw"><table id="bigtable"></table></div>
+
+<div class="fn" id="fn"></div>
+
+<!-- Member Simulator -->
+<div class="slider-narrative" style="border-left-color:var(--tl);margin-top:1rem">
+  <strong>Member performance simulator — the human story behind the numbers.</strong> This is the section I find most compelling to share with prospective members, because it makes the model personal. Four illustrative Ventures members — from a $10K allocation to $500K — across three risk profiles that map directly to how much of their Holos capital they weight toward private equity, hedge, or debt. Watch the quarterly returns in Years 1 and 2, then watch the step-up as compounding kicks in. This is what conscious community capital looks like at the individual level: real, tangible, growing returns — built on investments that also make the world better.
+</div>
+<div class="sl" style="margin-top:1rem">Member performance simulator</div>
+<div style="font-size:12px;color:var(--text2);margin-bottom:1.2rem;line-height:1.7">Four illustrative Ventures members · $10K / $50K / $100K / $500K allocations · three risk profiles (High / Medium / Low) mapping to PE · Hedge · Debt pillar weightings · Q1–Q8 quarterly then Yr 1–5 annual. All returns live with slider changes.</div>
+<div id="simsec"></div>
+
+<!-- Closing Narrative -->
+<div class="narrative-closing">
+  <div class="narrative-from" style="margin-bottom:16px">Closing — From David · To the team</div>
+  <p><strong>Brothers —</strong></p>
+  <p>I want you to sit with the 1,000-member scenario for a moment before you scroll anywhere else.</p>
+  <p>One thousand people. That's a couple small town neighborhoods. A small congregation. A single university department. And yet — look at what that community, pooling its capital with intention through Holos, is already capable of. At 1,000 members with even modest individual allocations, we are already generating meaningful returns across three entirely distinct investment pillars. We are already compounding. We are already proving the thesis.</p>
+  <p>Now start moving the member slider.</p>
+  <p>At <span class="milestone">3,000 members</span> — roughly where we expect to be by end of 2027 — the model crosses into consistent profitability. The reserve stops drawing down. The capital we raised starts to become a permanent buffer rather than a survival mechanism. Every new member from that point forward is purely additive to a business that is already standing on its own.</p>
+  <p>At <span class="milestone">10,000 members</span> — our 2028 target — something qualitatively different happens. Our CFUHA (Community Funds Under Holos Advisory) crosses <strong>HALF A BILLION DOLLARS</strong>. Our deal flow credibility reaches the level where the best impact companies are coming to us, not the other way around. Our trading book is large enough to warrant serious institutional hedge partnerships. Our debt book is large enough to begin thinking about instruments we can't access today — $200 to $300 million green bond issuances, direct project finance for regenerative infrastructure, bespoke lending programs at a scale that moves markets rather than participates in them.</p>
+  <p>At <span class="milestone">50,000 members</span>, we begin to look like something that has never quite existed before. We have the community of a movement, the capital of a mid-size fund, and the deal access of an institution. This is when we start our own accelerator — not just investing in the world's best regenerative innovation, but incubating it. Becoming, as I've always believed we could be, <strong>the kindest private equity money on the street.</strong> The place where a founder with a genuinely world-changing idea comes not just for capital but for community, mentorship, and the kind of patient, values-aligned partnership that makes the best work possible.</p>
+  <p>At <span class="milestone">100,000 members</span> — and I want you to let yourself actually believe this number is reachable, because the math says it is — we are co-investing alongside sovereign wealth funds. We are issuing credit products and insurance instruments directly to our member base, capturing value that currently bleeds out to banks and insurers who share none of our values. We are anchoring Series B and C rounds in companies we've watched grow from our own deal pipeline. We are, at that point, genuinely one of the most consequential impact capital platforms on earth.</p>
+  <p>It all starts with the first thousand members in a super-inspiring beta offering.</p>
+  <p>And it all starts with the work we are doing right now — the late nights, the careful decisions, the integrity we bring to every design choice in this platform. The model you're looking at is not a projection. It's a mirror. It reflects back to us, in the language of numbers, what we have already chosen to build together. This is just early stage for this early pro forma matrix, but it's a powerful tool to begin to take the measure of the power of community; <strong>OUR global regenerative Holos Community.</strong></p>
+  <p>I am so proud to be on this journey with each of you.</p>
+  <p>Let's go show the world what conscious community capital can do.</p>
+  <div class="narrative-closing-sig">— David Gaian, Founder &amp; CVO · Holos Ventures · 2026</div>
+</div>
+
+<div class="fn" style="margin-top:1.5rem">
+  <div style="margin-bottom:6px;color:var(--text3);font-size:10px">Authored by David Gaian, Founder &amp; CVO, Holos Ventures · Built with Cala (Claude Sonnet, Anthropic) · Holos Ventures LLC © 2026 · v10 · Confidential — for leadership use only</div>
+  <div id="fn"></div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ── Constants ────────────────────────────────────────────────────────────────
+const AVG=50000, BETA_AVG=35000, BETA_DEPLOY=0.50;
+const GR=0.20, COMP=0.50; // CFUHA growth rate + compounding reinvestment
+const SP={v:0.20,h:0.30,d:0.50}; // pillar slices of CFUHA
+const HEDGE_LEV=4;
+const BH_FRAC=0.25, MM_FRAC=0.75;
+const MICRO_P=0.25, HOME_P=0.25, BOND_P=0.50;
+const MICRO_LOAN=5000, HOME_LOAN=200000, BOND_SIZE=200e6;
+const MICRO_RATE=0.42, MICRO_HURDLE=0.30;
+const HOME_SPREAD=0.02, HOME_HURDLE_SPREAD=0.005;
+const BOND_RATE=0.08, BOND_HURDLE=0.06;
+const MGMT_FEE=0.02, HEDGE_HURDLE_ANN=0.30;
+// Seed tranches: Seed-1 2026, Seed-2 2027, Seed-3 2028, each $5M @ $1.25M/qtr
+const SEED=[5e6,5e6,5e6]; // per year 2026/2027/2028
+
+// Member slider mapping: index 0..109 → member count
+function memberFromIndex(i){
+  if(i<=10) return i*100;          // 0–10 → 0–1000 (steps of 100)
+  if(i<=19) return 1000+(i-10)*1000; // 11–19 → 2K–10K (steps of 1K) -- corrected below
+  // Rebuild: 0-10 = 0,100..1000; 11-19 = 2000..10000; 20-28 = 20K..100K; 29-33 = 200K..500K
+  // Total indices: 11 + 9 + 9 + 5 = 34
+  return 0;
+}
+// Clean stepped mapping
+function memberFromIdx(i){
+  if(i<=10)  return i*100;                    // 0..10 → 0,100..1000
+  if(i<=19)  return 1000+(i-10)*1000;         // 11..19 → 2K..10K (actually 1K steps from 1K)
+  if(i<=28)  return 10000+(i-19)*10000;       // 20..28 → 20K..100K (skip: 19=10K, 20=20K)
+  return     100000+(i-28)*100000;            // 29..33 → 200K..500K
+}
+const MAX_IDX=33;
+
+function memberLabel(m){
+  if(m>=1e6) return (m/1e6).toFixed(1)+'M';
+  if(m>=1e3) return (m/1e3).toLocaleString()+'K';
+  return m.toString();
+}
+function memberSubLabel(m){
+  if(m<=500) return '2026 beta target range';
+  if(m<=3000) return '2027 launch target range';
+  if(m<=10000) return '2028 full-ops target';
+  return 'Scale phase';
+}
+
+function mmPortcos(yr){if(yr<1)return 0;let t=4;for(let y=2;y<=yr;y++)t+=8;return t;}
+function tieredOpexPct(members){
+  if(members<=1000)return 40;
+  if(members>=100000)return 25;
+  return 40-((members-1000)/99000)*15;
+}
+function annFromMonthly(r){return Math.pow(1+r,12)-1;}
+
+function fmt(n){
+  if(n===undefined||n===null||isNaN(n))return'—';
+  const a=Math.abs(n),s=n<0?'−':'';
+  if(a>=1e12)return s+'$'+(a/1e12).toFixed(2)+'T';
+  if(a>=1e9) return s+'$'+(a/1e9).toFixed(2)+'B';
+  if(a>=1e6) return s+'$'+(a/1e6).toFixed(1)+'M';
+  if(a>=1e3) return s+'$'+Math.round(a/1e3).toLocaleString()+'K';
+  return s+'$'+Math.round(a).toLocaleString();
+}
+function fmtN(n){
+  if(n>=1e6)return(n/1e6).toFixed(1)+'M';
+  if(n>=1e3)return Math.round(n/1e3).toLocaleString()+'K';
+  return Math.round(n).toLocaleString();
+}
+function p(n,d=1){return(+n).toFixed(d)+'%';}
+const g=id=>document.getElementById(id);
+
+function calcCFUHA(members,year,override){
+  if(override>0) return override;
+  let h=members*AVG;
+  for(let y=1;y<=year;y++){const gain=h*GR;h+=gain+gain*COMP;}
+  return h;
+}
+
+function calc(members,year,pegrow,mmcycleDays,hh,hm,hlRate,opexFloor,prime,cfuhaOverride){
+  const hfum=calcCFUHA(members,year,cfuhaOverride);
+  const initFUM=cfuhaOverride>0?cfuhaOverride:members*AVG;
+  const peSlice=hfum*SP.v, hSlice=hfum*SP.h, dSlice=hfum*SP.d;
+
+  // PE Buy & Hold — scale portco size with available slice (min $500K)
+  const bhSlice=peSlice*BH_FRAC;
+  const bhPortcoSize=Math.max(500000, Math.min(5e6, bhSlice/4));
+  const bhPortcos=bhSlice>0?Math.max(1,Math.floor(bhSlice/bhPortcoSize)):0;
+  const bhHolosShares=bhSlice*(0.25/0.75);
+  const bhHolosPortVal=bhHolosShares*Math.pow(1+pegrow/100,year);
+  const bhRealized=bhHolosPortVal*0.15;
+
+  // PE Market Making
+  const mmSlice=peSlice*MM_FRAC;
+  const mmActive=mmPortcos(year);
+  const cyclesPerYear=365/mmcycleDays;
+  const mmSpreadROC=2.0;
+  const mmAnnualRev=mmSlice*mmSpreadROC*(cyclesPerYear/Math.max(mmActive,1))*Math.min(mmActive,mmActive);
+  const mmUnrealized=mmSlice*(Math.pow(1+pegrow/100,year)-1);
+
+  // Hedge
+  const tradingCap=hSlice*HEDGE_LEV;
+  const stratCap=tradingCap/3;
+  function hedgeCalc(moRate){
+    const ann=annFromMonthly(moRate);
+    const annGross=stratCap*ann;
+    const hurdleAmt=stratCap*HEDGE_HURDLE_ANN;
+    const aboveHurdle=Math.max(0,annGross-hurdleAmt);
+    const holosAbove=aboveHurdle*0.50;
+    const mgmtFee=stratCap*MGMT_FEE;
+    const holosNet=holosAbove>mgmtFee?holosAbove-mgmtFee:holosAbove;
+    const memberReturn=annGross-holosNet;
+    return{ann,annGross,hurdleAmt,aboveHurdle,holosAbove,mgmtFee,holosNet,memberReturn,stratCap};
+  }
+  const hedgeHigh=hedgeCalc(hh/100);
+  const hedgeMed=hedgeCalc(hm/100);
+  const hedgeLow=hedgeCalc(hlRate/100);
+  const hedgeHolosTotal=hedgeHigh.holosNet+hedgeMed.holosNet+hedgeLow.holosNet;
+  const hedgeMemberTotal=hedgeHigh.memberReturn+hedgeMed.memberReturn+hedgeLow.memberReturn;
+
+  // Debt
+  const microPool=dSlice*MICRO_P, homePool=dSlice*HOME_P, bondPool=dSlice*BOND_P;
+  const microLoans=Math.floor(microPool/MICRO_LOAN);
+  const homeLoans=Math.floor(homePool/HOME_LOAN);
+  const bonds=Math.floor(bondPool/BOND_SIZE);
+  const homeRate=prime/100+HOME_SPREAD;
+  const homeHurdle=prime/100+HOME_HURDLE_SPREAD;
+  function debtSplit(pool,rate,hurdle){
+    const total=pool*rate, hurdleAmt=pool*hurdle;
+    const above=Math.max(0,total-hurdleAmt);
+    const holosFee=pool*MGMT_FEE;
+    const holosShare=above*0.5;
+    const holosNet=holosShare>holosFee?holosShare-holosFee:holosShare;
+    return{total,hurdleAmt,above,holosNet,memberReturn:total-holosNet};
+  }
+  const microD=debtSplit(microPool,MICRO_RATE,MICRO_HURDLE);
+  const homeD=debtSplit(homePool,homeRate,homeHurdle);
+  const bondD=debtSplit(bondPool,BOND_RATE,BOND_HURDLE);
+  const debtHolosTotal=microD.holosNet+homeD.holosNet+bondD.holosNet;
+  const debtMemberTotal=microD.memberReturn+homeD.memberReturn+bondD.memberReturn;
+  const debtDeployed=microPool+homePool+bondPool;
+
+  // P&L
+  const grossRev=mmAnnualRev+bhRealized+hedgeHolosTotal+debtHolosTotal;
+  const opexPct=tieredOpexPct(members);
+  const opexFromPct=grossRev*(opexPct/100);
+  const opex=Math.max(opexFromPct,opexFloor);
+  const netProfit=grossRev-opex;
+  const unrealizedTotal=bhHolosPortVal+mmUnrealized;
+
+  return{hfum,initFUM,peSlice,hSlice,dSlice,
+    bhSlice,bhPortcos,bhPortcoSize,bhHolosPortVal,bhRealized,
+    mmSlice,mmActive,mmAnnualRev,mmUnrealized,cyclesPerYear,
+    tradingCap,hedgeHigh,hedgeMed,hedgeLow,hedgeHolosTotal,hedgeMemberTotal,
+    microPool,homePool,bondPool,microLoans,homeLoans,bonds,
+    microD,homeD,bondD,homeRate,debtHolosTotal,debtMemberTotal,debtDeployed,
+    grossRev,opexPct,opex,netProfit,unrealizedTotal};
+}
+
+// Runway calc with 3-tranche seed schedule + 2026 pre-launch burn
+function runwayCalc(members,maxY,pegrow,mmcycle,hh,hm,hlRate,opexFloor,prime,burn,cfuhaOverride){
+  // Capital arrives: Seed-1 2026, Seed-2 2027, Seed-3 2028
+  // We map model years loosely: yr1=2026, yr2=2027, yr3=2028+
+  let reserve=0;
+  let breakevenYr=null;
+  const rows=[];
+  for(let y=1;y<=maxY;y++){
+    // Add seed tranche for this year
+    const seedIdx=y-1;
+    if(seedIdx<SEED.length) reserve+=SEED[seedIdx];
+    if(y===1){
+      // 2026: pre-launch burn, beta MM revenue only (partial)
+      const betaMembers=Math.min(members,500);
+      const betaDeploy=betaMembers*BETA_DEPLOY*BETA_AVG;
+      // Beta: MM only, rough ~15% of trading spread on beta CFUHA
+      const betaRev=betaDeploy*0.20*2.0*(365/mmcycle)/Math.max(mmPortcos(1),1)*Math.min(mmPortcos(1),1);
+      const deficit=Math.max(0,burn-betaRev);
+      reserve=Math.max(0,reserve-deficit);
+      rows.push({y,label:'2026 (Beta)',net:betaRev-burn,reserve,deficit,gross:betaRev,opex:burn,seed:SEED[0]});
+      if(betaRev>=burn&&breakevenYr===null) breakevenYr=y;
+    } else {
+      const d=calc(members,y-1,pegrow,mmcycle,hh,hm,hlRate,opexFloor,prime,cfuhaOverride);
+      const deficit=Math.max(0,-d.netProfit);
+      if(reserve>0)reserve=Math.max(0,reserve-deficit);
+      if(breakevenYr===null&&d.netProfit>=0)breakevenYr=y;
+      const lbl=y===2?'2027 (Launch)':y===3?'2028 (Full ops)':'Yr '+(y+2025);
+      rows.push({y,label:lbl,net:d.netProfit,reserve,deficit,gross:d.grossRev,opex:d.opex,seed:seedIdx<SEED.length?SEED[seedIdx]:0});
+    }
+  }
+  return{rows,breakevenYr,finalReserve:reserve};
+}
+
+// Generate cohort list dynamically for comparison table
+function getCohorts(){
+  const set=new Set([500,1000,2000,3000,10000,50000,100000]);
+  set.add(selM);
+  return Array.from(set).sort((a,b)=>a-b);
+}
+
+let selM=1000, chart=null;
+
+function inputs(){
+  return{
+    yr:       parseInt(g('yr').value),
+    prime:    parseFloat(g('prime').value),
+    pegrow:   parseFloat(g('pegrow').value),
+    mmcycle:  parseFloat(g('mmcycle').value),
+    hh:       parseFloat(g('hh').value),
+    hm:       parseFloat(g('hm').value),
+    hlRate:   parseFloat(g('hl').value),
+    opexFloor:parseFloat(g('opexfloor').value),
+    burn:     parseFloat(g('burn').value),
+    cfuhaOverride: parseFloat(g('cfuhaoverride').value)||0,
+  };
+}
+
+function tip(text){
+  return`<span class="has-tip" tabindex="0"><i class="ti ti-info-circle tip-icon"></i><span class="tooltip">${text}</span></span>`;
+}
+
+function render(){
+  const{yr,prime,pegrow,mmcycle,hh,hm,hlRate,opexFloor,burn,cfuhaOverride}=inputs();
+  const d=calc(selM,yr,pegrow,mmcycle,hh,hm,hlRate,opexFloor,prime,cfuhaOverride);
+  const rwy=runwayCalc(selM,yr,pegrow,mmcycle,hh,hm,hlRate,opexFloor,prime,burn,cfuhaOverride);
+
+  g('kpilabel').textContent=selM.toLocaleString()+' members · Yr '+yr;
+  g('tyr').textContent=yr;
+
+  // ── Launch ramp cards ────────────────────────────────────────────────────
+  const betaM=Math.min(selM,500);
+  const betaDeploy=Math.round(betaM*BETA_DEPLOY);
+  const betaCFUHA=betaDeploy*BETA_AVG;
+  g('rampsec').innerHTML=`
+    <div class="ramp-card">
+      <div class="ramp-yr">2026</div>
+      <div class="ramp-title">Beta Year — Secondary MM Only</div>
+      <span class="ramp-seed" style="background:var(--pu-bg);color:var(--pu-text)" title="Seed-1 is Holos's first institutional raise — $5M from accredited investors and family offices, arriving at $1.25M per quarter across 2026 to fund pre-launch operations.">Seed-1 $5M · $1.25M/qtr · accredited + family offices</span>
+      <div class="row"><span class="rk has-tip">Beta member target<span class="tooltip">Holos operates a controlled beta in 2026 with 250–500 invited members. Beta membership validates the platform, investment workflow, and member experience before public launch. These are early adopters and relationship partners.</span></span><span class="rv pu">250–500</span></div>
+      <div class="row"><span class="rk has-tip">Capital-deploying (50%)<span class="tooltip">In beta, Holos conservatively assumes only 50% of beta members actively commit capital. The other 50% are testing the platform without financial commitment. This 50% participation rate is intentionally cautious — real-world uptake may be higher.</span></span><span class="rv">${betaDeploy} members</span></div>
+      <div class="row"><span class="rk has-tip">Avg beta allocation<span class="tooltip">Beta members commit a lower average of $35K vs the $50K standard Ventures member average. This reflects early-stage caution — members are still building confidence in the platform and its investment thesis.</span></span><span class="rv">$35K</span></div>
+      <div class="row"><span class="rk has-tip">Beta CFUHA (MM only)<span class="tooltip">CFUHA = Community Funds Under Holos Advisory. This is the total capital Holos members have entrusted to Holos-recommended investments. In 2026, all beta CFUHA flows into Secondary Market Making only — the simplest, highest-margin strategy to prove first.</span></span><span class="rv pu">${fmt(betaCFUHA)}</span></div>
+      <div class="row"><span class="rk has-tip">Pre-launch burn<span class="tooltip">The annual cost of operating before meaningful revenue arrives. Covers: engineering and product development, compliance and broker licensing, legal structuring, key hires (CTO, Head of Investments, Compliance Officer), and infrastructure. Adjust with the Pre-launch burn slider.</span></span><span class="rv rd">−${fmt(burn)}/yr</span></div>
+      <div class="snote">All beta capital in Secondary MM only. Hedge + Debt pillars come online Jan 1, 2027.</div>
+    </div>
+    <div class="ramp-card">
+      <div class="ramp-yr">2027</div>
+      <div class="ramp-title">Launch Year — All Pillars Live</div>
+      <span class="ramp-seed" style="background:var(--gr-bg);color:var(--gr-text)" title="Seed-2 is a $5M crowdfunding round — democratizing early ownership in Holos itself, consistent with the community-first mission. $1.25M arrives each quarter.">Seed-2 $5M · $1.25M/qtr · crowdfunding</span>
+      <div class="row"><span class="rk has-tip">Member target<span class="tooltip">2027 is the public launch year. Holos targets 2,000–3,000 Ventures members by year-end — driven by referral networks from beta members, impact investing communities, and early marketing. The member slider lets you model any point in this range.</span></span><span class="rv gr">2,000–3,000</span></div>
+      <div class="row"><span class="rk has-tip">All three pillars<span class="tooltip">The three Holos investment pillars all go live January 1, 2027: (1) Private Equity — B&H and Market Making; (2) Regenerative Hedge — three ESG-filtered strategies; (3) Debt Book — micro-lending, alt-home mortgages, green bonds. Each pillar serves a different risk/return profile.</span></span><span class="rv gr">Live Jan 1, 2027</span></div>
+      <div class="row"><span class="rk has-tip">Revenue vs opex<span class="tooltip">In the launch year, revenue is growing but unlikely to fully cover operating costs. Holos is still ramping deal flow, onboarding members, and building trading infrastructure. This is expected and planned for — the capital reserve exists specifically to bridge this gap.</span></span><span class="rv rd">Deficit likely</span></div>
+      <div class="row"><span class="rk has-tip">Reserve covering gap<span class="tooltip">"Drawing down" means Holos is spending from its protected capital reserve to cover the difference between revenue and operating costs. This is not a crisis — it is the planned use of raised capital. The reserve is never deployed into investments; it is an operating bridge only.</span></span><span class="rv am">Drawing down</span></div>
+      <div class="snote">Full PE + Hedge + Debt active from day one. Reserve bridges to profitability.</div>
+    </div>
+    <div class="ramp-card">
+      <div class="ramp-yr">2028</div>
+      <div class="ramp-title">Full Operations — Scale</div>
+      <span class="ramp-seed" style="background:var(--am-bg);color:var(--am-text)" title="Seed-3 comes from strategic partners — organizations or funds that bring not just capital but deal flow, distribution, or institutional credibility. $1.25M per quarter.">Seed-3 $5M · $1.25M/qtr · strategics</span>
+      <div class="row"><span class="rk has-tip">Member target<span class="tooltip">10,000 Ventures members by end of 2028. At $50K average allocation, this represents $500M in CFUHA — the threshold at which Holos's economics become exceptionally strong. The comparison table shows exactly what 10K members means across every metric.</span></span><span class="rv am">10,000</span></div>
+      <div class="row"><span class="rk has-tip">All services<span class="tooltip">By 2028, all Holos investment services are fully deployed at scale: the PE deal pipeline is established, hedge trading is fully capitalized, and the debt book has meaningful loan volume across micro, home, and bond instruments.</span></span><span class="rv">Fully deployed</span></div>
+      <div class="row"><span class="rk has-tip">Breakeven expected<span class="tooltip">Breakeven is the year Holos's gross revenue first equals or exceeds operating costs — the moment the business becomes self-sustaining. After breakeven, the capital reserve stops drawing down and begins to accumulate as a permanent buffer. Profitability compounds quickly from here.</span></span><span class="rv gr">This year</span></div>
+      <div class="row"><span class="rk has-tip">Total raised by EOY<span class="tooltip">By end of 2028, all three seed tranches have closed: Seed-1 (2026) + Seed-2 (2027) + Seed-3 (2028) = $15M total. This capital has been the operating lifeline through the pre-profitability years and becomes a permanent reserve buffer once breakeven is reached.</span></span><span class="rv">$15M across 3 tranches</span></div>
+      <div class="snote">Seed-3 from strategic partners. Model first shows green in 2028.</div>
+    </div>
+  `;
+
+  // ── Runway banner ────────────────────────────────────────────────────────
+  const totalCumDeficit=rwy.rows.reduce((a,r)=>a+r.deficit,0);
+  const totalRaised=SEED.slice(0,Math.min(yr,3)).reduce((a,s)=>a+s,0);
+  const bk=rwy.finalReserve<=0?'runway-danger':rwy.finalReserve<totalRaised*0.25?'runway-warn':'runway-ok';
+  const brkTxt=rwy.breakevenYr?'Year '+rwy.breakevenYr+' ('+( 2025+rwy.breakevenYr)+')':'Beyond Yr '+yr;
+  const flagColor=rwy.finalReserve<=0?'var(--rd)':rwy.finalReserve<totalRaised*0.25?'var(--am)':'var(--gr)';
+  const flagMsg=rwy.finalReserve<=0
+    ?`⚠ Reserve exhausted before breakeven — increase raise or reduce burn`
+    :rwy.breakevenYr
+      ?`✓ Reserve sufficient — breakeven in ${brkTxt} with ${fmt(rwy.finalReserve)} remaining`
+      :`Reserve intact — profitability not yet reached within Yr ${yr} horizon`;
+  g('runwaybanner').className='runway-banner '+bk;
+  g('runwaybanner').innerHTML=`
+    <div class="rb-item has-tip"><div class="rb-label">Total capital raised (to Yr ${Math.min(yr,3)})</div><div class="rb-val">${fmt(totalRaised)}</div><div class="rb-sub">3 tranches · $5M each · $1.25M/qtr</div><span class="tooltip" style="width:230px">Holos raises $15M across three seed tranches: Seed-1 in 2026 (accredited/family offices), Seed-2 in 2027 (crowdfunding), Seed-3 in 2028 (strategics). Each tranche is $5M arriving at $1.25M per quarter. This capital is a protected operating reserve — it is never invested in any Holos strategy.</span></div>
+    <div class="rb-item has-tip"><div class="rb-label">Cumulative deficit covered</div><div class="rb-val">${fmt(totalCumDeficit)}</div><div class="rb-sub">Drawn from reserve</div><span class="tooltip" style="width:230px">The total amount drawn from the capital reserve to cover operating deficits — years where expenses exceed revenue. A deficit is not a failure; it is a planned cost of the growth phase. The reserve exists specifically to absorb these deficits without disrupting member investments or operations.</span></div>
+    <div class="rb-item has-tip"><div class="rb-label">Reserve remaining (Yr ${yr})</div><div class="rb-val">${fmt(rwy.finalReserve)}</div><div class="rb-sub">${totalRaised>0?p(rwy.finalReserve/totalRaised*100)+' of total raised':'—'}</div><span class="tooltip" style="width:230px">How much of the raised capital remains unspent at the end of the selected year. A healthy reserve means Holos has a buffer against unexpected costs or slower-than-expected member growth. Color: green = healthy (>25% remaining), amber = watch (10–25%), red = exhausted.</span></div>
+    <div class="rb-item has-tip"><div class="rb-label">Breakeven year</div><div class="rb-val">${brkTxt}</div><div class="rb-sub">First yr gross rev ≥ opex</div><span class="tooltip" style="width:230px">The first year in which Holos's gross revenue equals or exceeds its total operating costs — the point of self-sufficiency. After breakeven, Holos no longer draws on the reserve. Every year after breakeven adds to the permanent buffer and accelerates the mission. Earlier breakeven = less reserve required = better investor story.</span></div>
+    <div class="runway-flag" style="color:${flagColor}">${flagMsg}</div>
+  `;
+
+  // Year-by-year reserve table
+  let rtHTML=`<div class="runway-tbl"><table><thead><tr>
+    <th class="has-tip" style="text-align:left">Year<span class="tooltip" style="width:180px">Calendar year. 2026 = beta/pre-launch. 2027 = full launch. 2028 = scale. Subsequent years reflect the model horizon you've set.</span></th>
+    <th class="has-tip">Seed In<span class="tooltip" style="width:200px">Capital received from investors this year. Each of the three $5M tranches arrives at $1.25M/quarter. Seed-1: 2026 (accredited). Seed-2: 2027 (crowdfunding). Seed-3: 2028 (strategics). After 2028 no new seed capital arrives.</span></th>
+    <th class="has-tip">Gross Rev<span class="tooltip" style="width:200px">Total revenue generated by Holos this year across all pillars. Does not include member returns — those flow directly to members.</span></th>
+    <th class="has-tip">Opex<span class="tooltip" style="width:200px">Operating expenses: staff, technology, compliance, licensing, legal. Calculated as higher of tiered % of revenue or the minimum opex floor you've set.</span></th>
+    <th class="has-tip">Net<span class="tooltip" style="width:200px">Gross revenue minus opex. Negative = deficit year covered by reserve. Positive = profitable year.</span></th>
+    <th class="has-tip">Reserve Draw<span class="tooltip" style="width:200px">Amount pulled from the capital reserve to cover the operating deficit this year. Only occurs in deficit years.</span></th>
+    <th class="has-tip">Reserve Balance<span class="tooltip" style="width:200px">Running balance of the capital reserve after seed inflow and any deficit draw. Green = healthy. Amber = watch. Red = exhausted.</span></th>
+  </tr></thead><tbody>`;
+  rwy.rows.forEach(r=>{
+    const drawColor=r.deficit>0?'var(--rd)':'var(--text3)';
+    const resColor=r.reserve<=0?'var(--rd)':r.reserve<totalRaised*0.1?'var(--am)':'var(--gr)';
+    rtHTML+=`<tr>
+      <td style="text-align:left;font-family:var(--font);color:var(--text2)">${r.label}</td>
+      <td style="color:var(--gr)">${r.seed>0?'+'+fmt(r.seed):'—'}</td>
+      <td>${fmt(r.gross)}</td>
+      <td style="color:var(--rd)">−${fmt(r.opex)}</td>
+      <td style="color:${r.net>=0?'var(--gr)':'var(--rd)'}">${fmt(r.net)}</td>
+      <td style="color:${drawColor}">${r.deficit>0?'−'+fmt(r.deficit):'—'}</td>
+      <td style="color:${resColor}">${fmt(r.reserve)}</td>
+    </tr>`;
+  });
+  rtHTML+=`</tbody></table></div>`;
+  g('runwaytable').innerHTML=rtHTML;
+
+  // ── KPIs ─────────────────────────────────────────────────────────────────
+  const d1=calc(selM,1,pegrow,mmcycle,hh,hm,hlRate,opexFloor,prime,cfuhaOverride);
+  function deltaChip(cur,prev){
+    if(yr<=1) return '';
+    const c=prev!==0?(cur-prev)/Math.abs(prev)*100:0;
+    const up=c>0;
+    const col=up?'var(--gr)':'var(--rd)';
+    const bg=up?'var(--gr-bg)':'var(--rd-bg)';
+    if(Math.abs(c)<0.5)return`<span class="kpi-delta" style="background:var(--bg3);color:var(--text3)">— flat</span>`;
+    return`<span class="kpi-delta" style="background:${bg};color:${col}">${c>0?'↑':'↓'} ${Math.abs(c).toFixed(0)}% vs Yr1</span>`;
+  }
+  g('kpis').innerHTML=`
+    <div class="kpi pe has-tip">
+      <div class="kpi-l">Total CFUHA</div>
+      <div class="kpi-v" style="color:var(--pu)">${fmt(d.hfum)}</div>
+      <div class="kpi-s">${(d.hfum/d.initFUM).toFixed(1)}× initial · ${cfuhaOverride>0?'manual override':'auto-calc'}</div>
+      ${deltaChip(d.hfum,d1.hfum)}
+      <span class="tooltip">Community Funds Under Holos Advisory. ${cfuhaOverride>0?'Manually overridden to '+fmt(cfuhaOverride)+'.':'Compounding at 30% effective CAGR (20% growth + 50% gains reinvested). Initial: '+fmt(d.initFUM)+'.'} Split: PE 20% · Hedge 30% · Debt 50%.</span>
+    </div>
+    <div class="kpi pe has-tip">
+      <div class="kpi-l">PE portcos — buy &amp; hold</div>
+      <div class="kpi-v" style="color:var(--pu)">${fmtN(d.bhPortcos)}</div>
+      <div class="kpi-s">${fmt(d.bhPortcoSize)} rounds · ${fmt(d.bhSlice)} slice · ${fmt(d.bhRealized)}/yr realized</div>
+      ${deltaChip(d.bhPortcos,d1.bhPortcos)}
+      <span class="tooltip">25% of PE slice in buy &amp; hold. Entry at 50% MTM, member price 75% MTM. Holos captures 25% spread as equity. Portco size scales with available slice — min $500K, max $5M. ~15%/yr realized.</span>
+    </div>
+    <div class="kpi pe has-tip">
+      <div class="kpi-l">PE portcos — market making</div>
+      <div class="kpi-v" style="color:var(--pu)">${fmtN(d.mmActive)}</div>
+      <div class="kpi-s">4 Yr1 · +8/yr · ${fmt(d.mmAnnualRev)} annual rev</div>
+      ${deltaChip(d.mmActive,d1.mmActive)}
+      <span class="tooltip">Secondary MM portcos. Buy at 25% of raise price, sell to members at 75%. 200% ROC spread. Pre-payment: buyer commits before Holos acquires — near-zero capital at risk.</span>
+    </div>
+    <div class="kpi hedge has-tip">
+      <div class="kpi-l">Hedge trading exposure</div>
+      <div class="kpi-v" style="color:var(--am)">${fmt(d.tradingCap)}</div>
+      <div class="kpi-s">4× leverage on ${fmt(d.hSlice)} hedge slice</div>
+      ${deltaChip(d.tradingCap,d1.tradingCap)}
+      <span class="tooltip">4× leverage on hedge CFUHA slice. Split equally: High ${hh}%/mo, Medium ${hm}%/mo, Conservative ${hlRate}%/mo. ESG-filtered. Member hurdle 30%/yr. Holos takes 50% above hurdle.</span>
+    </div>
+    <div class="kpi debt has-tip">
+      <div class="kpi-l">Debt capital deployed</div>
+      <div class="kpi-v" style="color:var(--tl)">${fmt(d.debtDeployed)}</div>
+      <div class="kpi-s">${fmt(d.microPool)} micro · ${fmt(d.homePool)} home · ${fmt(d.bondPool)} bonds</div>
+      ${deltaChip(d.debtDeployed,d1.debtDeployed)}
+      <span class="tooltip">50% of CFUHA in regenerative debt: 25% micro-lending (42%/yr), 25% alt-home mortgages (prime+2%), 50% green bonds (8%). Member hurdle guaranteed first; Holos takes 50% above hurdle.</span>
+    </div>
+    <div class="kpi debt has-tip">
+      <div class="kpi-l">Debt → member returns</div>
+      <div class="kpi-v" style="color:var(--tl)">${fmt(d.debtMemberTotal)}</div>
+      <div class="kpi-s">Micro + home + bonds · annual</div>
+      ${deltaChip(d.debtMemberTotal,d1.debtMemberTotal)}
+      <span class="tooltip">Total annual returns flowing to members from debt book. Micro hurdle: 30%/yr. Home: prime+0.5% hurdle. Bonds: 6% hurdle. Members always receive the hurdle first.</span>
+    </div>
+    <div class="kpi profit has-tip">
+      <div class="kpi-l">Unrealized PE portfolio</div>
+      <div class="kpi-v" style="color:var(--bl)">${fmt(d.unrealizedTotal)}</div>
+      <div class="kpi-s">Off P&amp;L until liquidity event</div>
+      ${deltaChip(d.unrealizedTotal,d1.unrealizedTotal)}
+      <span class="tooltip">Paper value of Holos equity: B&H spread shares (${fmt(d.bhHolosPortVal)}) + MM inventory (${fmt(d.mmUnrealized)}). Not in P&L until exit.</span>
+    </div>
+    <div class="kpi profit has-tip">
+      <div class="kpi-l">Holos net profit</div>
+      <div class="kpi-v" style="color:${d.netProfit>=0?'var(--gr)':'var(--rd)'}">${fmt(d.netProfit)}</div>
+      <div class="kpi-s">${d.grossRev>0?p(Math.max(0,d.netProfit/d.grossRev*100),1)+' margin · '+fmt(d.grossRev)+' gross':'pre-revenue'}</div>
+      ${deltaChip(d.netProfit,d1.netProfit)}
+      <span class="tooltip">Gross revenue minus opex. Opex = higher of tiered % (${p(d.opexPct)}) or floor (${fmt(opexFloor)}/yr). Deficit years covered by capital reserve.</span>
+    </div>
+  `;
+
+  // ── PE section ────────────────────────────────────────────────────────────
+  g('pesec').innerHTML=`
+    <div class="scard">
+      <div class="scard-hdr"><div class="sdot" style="background:var(--pu)"></div><span class="scard-title">Buy &amp; hold ${tip('Entry at 50% of MTM. Members pay 75% MTM. Holos captures 25% spread as equity shares growing at '+pegrow+'%/yr. Portco size scales with available B&H slice (min $500K early-stage). ~15%/yr realized.')}</span><span class="chip chip-pu">25% of PE</span></div>
+      <div class="row"><span class="rk">B&H capital slice</span><span class="rv pu">${fmt(d.bhSlice)}</span></div>
+      <div class="row"><span class="rk">Active portcos</span><span class="rv pu">${fmtN(d.bhPortcos)} × ${fmt(d.bhPortcoSize)}</span></div>
+      <div class="row"><span class="rk">Holos equity (unrealized)</span><span class="rv bl">${fmt(d.bhHolosPortVal)}</span></div>
+      <div class="sdiv"></div>
+      <div class="row"><span class="rk">Entry / member / MTM</span><span class="rv">50% / 75% / 100%</span></div>
+      <div class="row"><span class="rk">Portco growth/yr</span><span class="rv">${pegrow}%</span></div>
+      <div class="row"><span class="rk">Realized this yr (~15%)</span><span class="rv gr">${fmt(d.bhRealized)}</span></div>
+      <div class="snote">36–48 month preferred hold. Dividends and profit-sharing favored over single IPO exit.</div>
+    </div>
+    <div class="scard">
+      <div class="scard-hdr"><div class="sdot" style="background:#9b94e0"></div><span class="scard-title">Market making ${tip('75% of PE slice. Buys secondary shares at 25% of raise price, sells to members at 75%. 200% ROC spread. Pre-payment: buyer commits before Holos acquires — near-zero capital risk. Portcos: 4 Yr1 +8/yr.')}</span><span class="chip chip-pu">75% of PE</span></div>
+      <div class="row"><span class="rk">MM capital slice</span><span class="rv pu">${fmt(d.mmSlice)}</span></div>
+      <div class="row"><span class="rk">Active MM portcos</span><span class="rv pu">${fmtN(d.mmActive)}</span></div>
+      <div class="row"><span class="rk">Cycles/yr @ ${mmcycle}d</span><span class="rv">${d.cyclesPerYear.toFixed(1)}×</span></div>
+      <div class="sdiv"></div>
+      <div class="row"><span class="rk">Buy / sell / spread</span><span class="rv">25% / 75% / 200% ROC</span></div>
+      <div class="row"><span class="rk">Annual MM revenue</span><span class="rv gr">${fmt(d.mmAnnualRev)}</span></div>
+      <div class="row"><span class="rk">MM inventory (unrealized)</span><span class="rv bl">${fmt(d.mmUnrealized)}</span></div>
+    </div>
+  `;
+
+  // ── Hedge section ─────────────────────────────────────────────────────────
+  function hedgeCard(label,data,moRate,dotColor,chipClass){
+    const ann=annFromMonthly(moRate/100)*100;
+    return`<div class="scard">
+      <div class="scard-hdr"><div class="sdot" style="background:${dotColor}"></div><span class="scard-title">${label} ${tip('Strategy capital: '+fmt(data.stratCap)+'. Monthly: '+moRate+'% · Annualized: '+p(ann)+'. Member hurdle: 30%/yr. Holos: 50% above hurdle. 2% mgmt fee Holos side only. ESG-filtered.')}</span><span class="chip ${chipClass}">${moRate}%/mo · ${p(ann)}/yr</span></div>
+      <div class="row"><span class="rk">Strategy capital (4× levered)</span><span class="rv">${fmt(data.stratCap)}</span></div>
+      <div class="row"><span class="rk">Gross annual return</span><span class="rv">${fmt(data.annGross)}</span></div>
+      <div class="row"><span class="rk">Member hurdle (30%/yr)</span><span class="rv bl">${fmt(data.hurdleAmt)}</span></div>
+      <div class="sdiv"></div>
+      <div class="row"><span class="rk">Above-hurdle pool</span><span class="rv">${fmt(data.aboveHurdle)}</span></div>
+      <div class="row"><span class="rk">Holos 50% share</span><span class="rv gr">${fmt(data.holosAbove)}</span></div>
+      <div class="row"><span class="rk">2% mgmt fee (Holos only)</span><span class="rv rd">− ${fmt(Math.min(data.mgmtFee,data.holosAbove))}</span></div>
+      <div class="sdiv"></div>
+      <div class="row"><span class="rk">Holos net</span><span class="rv gr">${fmt(data.holosNet)}</span></div>
+      <div class="row"><span class="rk">Member return</span><span class="rv bl">${fmt(data.memberReturn)}</span></div>
+    </div>`;
+  }
+  g('hedgesec').innerHTML=
+    hedgeCard('High risk',d.hedgeHigh,hh,'var(--rd)','chip-am')+
+    hedgeCard('Medium risk',d.hedgeMed,hm,'var(--am)','chip-am')+
+    hedgeCard('Conservative',d.hedgeLow,hlRate,'var(--gr)','chip-gr');
+
+  // ── Debt section ──────────────────────────────────────────────────────────
+  const homeRatePct=((prime/100+HOME_SPREAD)*100).toFixed(2);
+  g('debtsec').innerHTML=`
+    <div class="scard">
+      <div class="scard-hdr"><div class="sdot" style="background:var(--tl)"></div><span class="scard-title">Micro-lending ${tip('Community micro-loans. 42%/yr effective rate (Envest MFI data). Member hurdle 30%. Holos takes 50% above hurdle. Min $5K per loan. 2% mgmt fee Holos side only.')}</span><span class="chip chip-tl">42%/yr · $5K min</span></div>
+      <div class="row"><span class="rk">Micro pool</span><span class="rv tl">${fmt(d.microPool)}</span></div>
+      <div class="row"><span class="rk">Loans outstanding</span><span class="rv tl">${fmtN(d.microLoans)}</span></div>
+      <div class="row"><span class="rk">Gross income</span><span class="rv">${fmt(d.microD.total)}</span></div>
+      <div class="sdiv"></div>
+      <div class="row"><span class="rk">Member hurdle (30%)</span><span class="rv bl">${fmt(d.microD.hurdleAmt)}</span></div>
+      <div class="row"><span class="rk">Holos net</span><span class="rv gr">${fmt(d.microD.holosNet)}</span></div>
+      <div class="row"><span class="rk">Member return</span><span class="rv bl">${fmt(d.microD.memberReturn)}</span></div>
+    </div>
+    <div class="scard">
+      <div class="scard-hdr"><div class="sdot" style="background:#6bc8d4"></div><span class="scard-title">Alt-home mortgages ${tip('Community home lending at prime+2% ('+homeRatePct+'%). Member hurdle: prime+0.5%. Holos takes 50% above. $200K avg loan. ESG-screened properties.')}</span><span class="chip chip-tl">Prime+2% · ${homeRatePct}%</span></div>
+      <div class="row"><span class="rk">Mortgage pool</span><span class="rv tl">${fmt(d.homePool)}</span></div>
+      <div class="row"><span class="rk">Loans outstanding</span><span class="rv tl">${fmtN(d.homeLoans)}</span></div>
+      <div class="row"><span class="rk">Gross income</span><span class="rv">${fmt(d.homeD.total)}</span></div>
+      <div class="sdiv"></div>
+      <div class="row"><span class="rk">Member hurdle (prime+0.5%)</span><span class="rv bl">${fmt(d.homeD.hurdleAmt)}</span></div>
+      <div class="row"><span class="rk">Holos net</span><span class="rv gr">${fmt(d.homeD.holosNet)}</span></div>
+      <div class="row"><span class="rk">Member return</span><span class="rv bl">${fmt(d.homeD.memberReturn)}</span></div>
+    </div>
+    <div class="scard">
+      <div class="scard-hdr"><div class="sdot" style="background:#4db8c4"></div><span class="scard-title">Green bonds ${tip('Climate Bonds Initiative-certified instruments. 8%/yr. Member hurdle 6%. Holos 50% above. $200M per bond issuance. ESG-first.')}</span><span class="chip chip-tl">8%/yr · hurdle 6%</span></div>
+      <div class="row"><span class="rk">Bond pool</span><span class="rv tl">${fmt(d.bondPool)}</span></div>
+      <div class="row"><span class="rk">Bond issuances</span><span class="rv tl">${fmtN(d.bonds)}</span></div>
+      <div class="row"><span class="rk">Gross income</span><span class="rv">${fmt(d.bondD.total)}</span></div>
+      <div class="sdiv"></div>
+      <div class="row"><span class="rk">Member hurdle (6%)</span><span class="rv bl">${fmt(d.bondD.hurdleAmt)}</span></div>
+      <div class="row"><span class="rk">Holos net</span><span class="rv gr">${fmt(d.bondD.holosNet)}</span></div>
+      <div class="row"><span class="rk">Member return</span><span class="rv bl">${fmt(d.bondD.memberReturn)}</span></div>
+    </div>
+  `;
+
+  // ── P&L ───────────────────────────────────────────────────────────────────
+  g('plcard').innerHTML=`
+    <div class="pl-grid">
+      <div>
+        <div style="font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:8px">Revenue <span style="font-weight:400;font-style:italic;text-transform:none;letter-spacing:0">(what flows to Holos)</span></div>
+        <div class="pl-row"><span class="pl-k has-tip">PE MM revenue<span class="tooltip">Holos buys secondary shares at 25% of raise price and sells to members at 75%. The 50-point spread is 200% ROC on deployed capital. This is Holos's largest and most immediate revenue source — it requires no capital to be held long-term because buyers pre-pay before Holos acquires from sellers.</span></span><span class="pl-v" style="color:var(--pu)">${fmt(d.mmAnnualRev)}</span></div>
+        <div class="pl-row"><span class="pl-k has-tip">PE B&H realized<span class="tooltip">Holos holds equity spread-shares in B&H portcos (acquired at 50% MTM, members paid 75%). These shares appreciate at the portco growth rate. ~15% of the portfolio is realized (sold or dividended) each year. Lower than MM because this is a long-term hold strategy — the real value is in the unrealized portfolio growing year over year.</span></span><span class="pl-v" style="color:var(--pu)">${fmt(d.bhRealized)}</span></div>
+        <div class="pl-row"><span class="pl-k has-tip">Hedge → Holos<span class="tooltip">Holos's share of hedge trading profits. Members receive a guaranteed hurdle rate of 30%/yr first. Holos takes 50% of everything above the hurdle. A 2% management fee (on Holos's side only, never deducted from member capital) is also included. The more the strategies outperform, the more flows to Holos.</span></span><span class="pl-v" style="color:var(--am)">${fmt(d.hedgeHolosTotal)}</span></div>
+        <div class="pl-row"><span class="pl-k has-tip">Debt → Holos<span class="tooltip">Holos's profit share from the debt book. Members receive their hurdle rate first (30% on micro, prime+0.5% on home loans, 6% on bonds). Holos takes 50% of returns above those hurdles. Because the hurdles consume most of the return at current rates, Holos's debt revenue is modest — but it grows significantly as CFUHA scales.</span></span><span class="pl-v" style="color:var(--tl)">${fmt(d.debtHolosTotal)}</span></div>
+        <div class="pl-total"><span class="pl-tk">Gross revenue</span><span class="pl-tv" style="color:var(--text)">${fmt(d.grossRev)}</span></div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:8px">Costs &amp; member returns <span style="font-weight:400;font-style:italic;text-transform:none;letter-spacing:0">(what flows out)</span></div>
+        <div class="pl-row"><span class="pl-k has-tip">Opex (${p(d.opexPct)} or floor)<span class="tooltip">Operating expenses = the higher of: (a) a tiered percentage of gross revenue (40% at small scale, scaling down to 25% at 100K+ members), or (b) the minimum opex floor you've set with the slider. The floor ensures Holos can always cover its core fixed costs even in early low-revenue years.</span></span><span class="pl-v" style="color:var(--rd)">− ${fmt(d.opex)}</span></div>
+        <div class="pl-row"><span class="pl-k has-tip">Hedge → members<span class="tooltip">Total returns flowing to members from the hedge strategies. Members receive 30%/yr hurdle first (guaranteed before Holos takes anything), then 50% of gains above that hurdle. This is the member's direct financial return from the hedge pillar — separate from and in addition to their PE and debt returns.</span></span><span class="pl-v" style="color:var(--bl)">${fmt(d.hedgeMemberTotal)}</span></div>
+        <div class="pl-row"><span class="pl-k has-tip">Debt → members<span class="tooltip">Total returns flowing to members from the debt book across all three instruments: micro-lending (30% hurdle), alt-home mortgages (prime+0.5% hurdle), and green bonds (6% hurdle). Members always receive their hurdle rate regardless of what Holos earns above it.</span></span><span class="pl-v" style="color:var(--bl)">${fmt(d.debtMemberTotal)}</span></div>
+        <div class="pl-row"><span class="pl-k has-tip">Unrealized PE (off P&amp;L)<span class="tooltip">The paper value of Holos's equity portfolio — B&H spread shares and MM inventory appreciation — that has NOT yet been sold or paid as dividends. This is real value that exists on Holos's balance sheet but cannot be recognized as income until a liquidity event (IPO, acquisition, or dividend). It represents significant latent value that grows every year.</span></span><span class="pl-v" style="color:var(--text3)">${fmt(d.unrealizedTotal)}</span></div>
+        <div class="pl-total"><span class="pl-tk">Holos net profit</span><span class="pl-tv" style="color:${d.netProfit>=0?'var(--gr)':'var(--rd)'}">${fmt(d.netProfit)}</span></div>
+      </div>
+    </div>
+  `;
+
+  // ── Chart ─────────────────────────────────────────────────────────────────
+  const S=[];
+  for(let y=0;y<=yr;y++){
+    if(y===0){S.push({y:0,hfum:selM*AVG,net:0,unreal:0,reserve:SEED[0]});continue;}
+    const dd=calc(selM,y,pegrow,mmcycle,hh,hm,hlRate,opexFloor,prime,cfuhaOverride);
+    const rr=runwayCalc(selM,y,pegrow,mmcycle,hh,hm,hlRate,opexFloor,prime,burn,cfuhaOverride);
+    S.push({y,hfum:dd.hfum,net:dd.netProfit,unreal:dd.unrealizedTotal,reserve:rr.finalReserve});
+  }
+  const labs=S.map(s=>s.y===0?'Start':'Yr '+s.y+' ('+(2025+s.y)+')');
+  if(chart)chart.destroy();
+  Chart.defaults.color='#9a9894';
+  chart=new Chart(g('gc'),{
+    type:'bar',
+    data:{labels:labs,datasets:[
+      {label:'CFUHA',data:S.map(s=>+(s.hfum/1e6).toFixed(1)),backgroundColor:'rgba(108,99,212,0.18)',borderColor:'#6C63D4',borderWidth:1.5,borderRadius:4,yAxisID:'y'},
+      {label:'Unrealized PE',data:S.map(s=>+(s.unreal/1e6).toFixed(1)),type:'line',borderColor:'#c47d10',borderDash:[4,3],backgroundColor:'transparent',borderWidth:1.5,pointRadius:2,tension:0.3,yAxisID:'y'},
+      {label:'Net profit',data:S.map(s=>+(s.net/1e6).toFixed(2)),type:'line',borderColor:'#27a078',backgroundColor:'transparent',borderWidth:2,pointRadius:3,tension:0.3,yAxisID:'y2'},
+      {label:'Reserve',data:S.map(s=>+(s.reserve/1e6).toFixed(2)),type:'line',borderColor:'#c94040',borderDash:[2,2],backgroundColor:'transparent',borderWidth:1.5,pointRadius:2,tension:0.3,yAxisID:'y2'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': $'+c.parsed.y.toLocaleString()+'M'}},},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5c5b58',font:{size:10}}},
+        y:{position:'left',grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6C63D4',font:{size:10},callback:v=>'$'+v+'M'},title:{display:true,text:'CFUHA & unrealized ($M)',color:'#6C63D4',font:{size:9}}},
+        y2:{position:'right',grid:{drawOnChartArea:false},ticks:{color:'#27a078',font:{size:10},callback:v=>'$'+v+'M'},title:{display:true,text:'Net profit & reserve ($M)',color:'#27a078',font:{size:9}}}
+      }
+    }
+  });
+
+  // ── Comparison table ──────────────────────────────────────────────────────
+  const cohorts=getCohorts();
+  let rows=`<thead><tr>
+    <th class="has-tip" style="text-align:left">Cohort<span class="tooltip">Member count being modeled. The highlighted row is your currently selected cohort. All figures use the same global slider settings.</span></th>
+    <th class="has-tip">CFUHA Yr${yr}<span class="tooltip">Community Funds Under Holos Advisory at Year ${yr}. Starts at members × $50K average allocation and compounds at 30% effective CAGR (20% growth + 50% of gains reinvested annually).</span></th>
+    <th class="has-tip">B&H portcos<span class="tooltip">Number of active Buy &amp; Hold private equity companies in Holos's portfolio. Each portco receives a round sized to the available B&H slice (min $500K, max $5M). Portco count grows with CFUHA.</span></th>
+    <th class="has-tip">B&H unrealized<span class="tooltip">Paper value of Holos's equity stake in B&H portcos — shares acquired at the 25% spread between member price (75% MTM) and entry price (50% MTM). Grows at the portco growth rate. Not in P&L until a liquidity event.</span></th>
+    <th class="has-tip">MM portcos<span class="tooltip">Active secondary market making portcos. Always 4 in Year 1, adding 8 per year — same regardless of member count because portco relationships are deal-flow driven, not membership driven. At Year ${yr}: ${mmPortcos(yr)} portcos.</span></th>
+    <th class="has-tip">MM revenue<span class="tooltip">Annual revenue from PE Market Making. Holos buys shares at 25% of raise price, sells to members at 75% — a 200% ROC spread. Revenue scales with CFUHA (more member capital = larger positions per portco) but MM portco count is fixed by deal flow.</span></th>
+    <th class="has-tip">Hedge exp<span class="tooltip">Total hedge trading exposure = 30% of CFUHA × 4× leverage. For example, $100M CFUHA → $30M hedge slice → $120M trading exposure across three strategies. Leverage amplifies returns and is fully ESG-filtered.</span></th>
+    <th class="has-tip">Hedge→Holos<span class="tooltip">Holos's net revenue from hedge strategies: 50% of gains above the 30%/yr member hurdle, minus 2% management fee (charged to Holos side only). The larger the CFUHA, the larger the trading book, the more flows to Holos above hurdle.</span></th>
+    <th class="has-tip">Hedge→members<span class="tooltip">Total annual returns flowing to members from hedge. Members receive the 30%/yr hurdle first — guaranteed before Holos takes anything — then 50% of gains above that. This is the member's direct financial benefit from the hedge pillar.</span></th>
+    <th class="has-tip">Debt deployed<span class="tooltip">Total capital deployed across the debt book: 50% of CFUHA split into micro-lending (25%), alt-home mortgages (25%), and green bonds (50%). Debt is the largest single pillar — it generates stable, predictable returns for members.</span></th>
+    <th class="has-tip">Debt→Holos<span class="tooltip">Holos's net revenue from the debt book: 50% of returns above each instrument's member hurdle rate, minus management fee. Modest relative to hedge because the hurdle rates consume most of the gross return at current rates.</span></th>
+    <th class="has-tip">Debt→members<span class="tooltip">Annual returns flowing to members from the debt book. Micro hurdle: 30%/yr. Alt-home hurdle: prime+0.5%. Green bonds hurdle: 6%. Members always receive these hurdle rates first, regardless of Holos's earnings above them.</span></th>
+    <th class="has-tip">Gross rev<span class="tooltip">Total Holos gross revenue: PE MM + PE B&H realized + hedge profit-share + debt profit-share. This is what Holos earns before operating costs. Does not include member returns (those flow directly to members).</span></th>
+    <th class="has-tip">Opex<span class="tooltip">Operating costs: higher of tiered % (40% at 1K members → 25% at 100K+) or the min opex floor slider. Includes staff, technology, compliance, licensing. Scales more slowly than revenue as membership grows.</span></th>
+    <th class="has-tip">Net profit<span class="tooltip">Gross revenue minus opex. Green = profitable year. Red = deficit year covered by capital reserve. Margin improves rapidly with scale because opex grows slower than revenue.</span></th>
+    <th class="has-tip">Reserve<span class="tooltip">Capital reserve balance at Year ${yr}. Starts from cumulative seed raises and draws down in deficit years. Green = healthy. Amber = below 25% of total raised. Red = exhausted. Reserve is never deployed into investments.</span></th>
+  </tr></thead><tbody>`;
+  cohorts.forEach(m=>{
+    if(m===0) return;
+    const dd=calc(m,yr,pegrow,mmcycle,hh,hm,hlRate,opexFloor,prime,cfuhaOverride);
+    const rr=runwayCalc(m,yr,pegrow,mmcycle,hh,hm,hlRate,opexFloor,prime,burn,cfuhaOverride);
+    const totalR=SEED.slice(0,Math.min(yr,3)).reduce((a,s)=>a+s,0);
+    rows+=`<tr class="${m===selM?'hl':''}">
+      <td>${m.toLocaleString()} mbrs</td>
+      <td>${fmt(dd.hfum)}</td>
+      <td>${fmtN(dd.bhPortcos)}</td>
+      <td>${fmt(dd.bhHolosPortVal)}</td>
+      <td>${fmtN(dd.mmActive)}</td>
+      <td>${fmt(dd.mmAnnualRev)}</td>
+      <td>${fmt(dd.tradingCap)}</td>
+      <td>${fmt(dd.hedgeHolosTotal)}</td>
+      <td>${fmt(dd.hedgeMemberTotal)}</td>
+      <td>${fmt(dd.debtDeployed)}</td>
+      <td>${fmt(dd.debtHolosTotal)}</td>
+      <td>${fmt(dd.debtMemberTotal)}</td>
+      <td>${fmt(dd.grossRev)}</td>
+      <td>${fmt(dd.opex)}</td>
+      <td style="color:${dd.netProfit>=0?'var(--gr)':'var(--rd)'}">${fmt(dd.netProfit)}</td>
+      <td style="color:${rr.finalReserve<=0?'var(--rd)':rr.finalReserve<totalR*0.25?'var(--am)':'var(--gr)'}">${fmt(rr.finalReserve)}</td>
+    </tr>`;
+  });
+  g('bigtable').innerHTML=rows+'</tbody>';
+
+  // ── Footnotes ─────────────────────────────────────────────────────────────
+  g('fn').innerHTML=`
+    <sup>1</sup> CFUHA: Community Funds Under Holos Advisory. 30% effective CAGR (20% growth + 50% gains reinvested). $50K avg member allocation ($35K beta). &nbsp;
+    <sup>2</sup> PE B&H: entry 50% MTM · member 75% · Holos 25% spread as equity · portco size scales with available slice (min $500K) · ${pegrow}%/yr growth · ~15%/yr realized. &nbsp;
+    <sup>3</sup> PE MM: buy 25% / sell 75% · 200% ROC · 4 portcos Yr1 +8/yr · pre-payment (near-zero capital risk). &nbsp;
+    <sup>4</sup> Hedge: 4× leverage · 3 equal strategies · member hurdle 30%/yr · 50/50 above hurdle · 2% mgmt fee Holos side only. &nbsp;
+    <sup>5</sup> Debt: Micro 42%/yr hurdle 30% · Alt-home prime+2% hurdle prime+0.5% · Green bonds 8% hurdle 6% · 50/50 above hurdle. &nbsp;
+    <sup>6</sup> Raises: Seed-1 $5M 2026 (accredited/family offices) · Seed-2 $5M 2027 (crowdfunding) · Seed-3 $5M 2028 (strategics) · all at $1.25M/qtr. &nbsp;
+    <sup>7</sup> Equitability: mgmt fees absorbed into spread/profit-share — never double-charged to members. Authored by David Gaian, Founder &amp; CVO · Built with Cala · Holos Ventures LLC 2026 · v10.
+  `;
+}
+
+// ── Member Performance Simulator ─────────────────────────────────────────────
+const SIM_MEMBERS=[
+  {label:'Member A',alloc:10000, color:'var(--pu)'},
+  {label:'Member B',alloc:50000, color:'var(--gr)'},
+  {label:'Member C',alloc:100000,color:'var(--am)'},
+  {label:'Member D',alloc:500000,color:'var(--bl)'},
+];
+const SIM_PROFILES={
+  High:  {pe:0.50,hedge:0.35,debt:0.15, hedgeMix:{high:0.60,med:0.30,low:0.10}},
+  Medium:{pe:0.25,hedge:0.50,debt:0.25, hedgeMix:{high:0.20,med:0.50,low:0.30}},
+  Low:   {pe:0.15,hedge:0.15,debt:0.70, hedgeMix:{high:0.00,med:0.30,low:0.70}},
+};
+
+function memberAnnualReturn(alloc,profile,year,pegrow,hh,hm,hlRate,prime){
+  const pr=SIM_PROFILES[profile];
+  // Compound the member's allocation base at 30% effective CAGR (same as CFUHA model)
+  const MEMBER_CAGR=0.30;
+  const base=alloc*Math.pow(1+MEMBER_CAGR,year-1); // base at start of this year
+
+  // PE — member buys at 75% MTM, position grows at pegrow, ~15%/yr realized
+  const peAlloc=base*pr.pe;
+  const pePortVal=peAlloc*Math.pow(1+pegrow/100,year);
+  const peRealized=pePortVal*0.15;
+  const peUnrealized=pePortVal-(alloc*pr.pe); // unrealized vs original cost
+
+  // Hedge — 4× leverage on compounded hedge slice, compounds MONTHLY
+  const hedgeAlloc=base*pr.hedge;
+  const hedgeLev=hedgeAlloc*4;
+  const mix=pr.hedgeMix;
+  function mhStrat(moRate,weight){
+    // Monthly compounding: (1+r)^12 - 1, applied to strategy capital
+    const annRate=annFromMonthly(moRate/100);
+    const cap=hedgeLev*weight;
+    const gross=cap*annRate;         // full monthly-compounded annual return
+    const hurdle=cap*0.30;
+    const above=Math.max(0,gross-hurdle);
+    return hurdle+above*0.50;        // member gets hurdle + 50% above
+  }
+  const hedgeRet=mhStrat(hh,mix.high)+mhStrat(hm,mix.med)+mhStrat(hlRate,mix.low);
+
+  // Debt — annual compounding on compounded debt slice
+  const debtAlloc=base*pr.debt;
+  const homeRate=prime/100+0.02, homeHurdle=prime/100+0.005;
+  function mdRet(pool,rate,hurdle){
+    const total=pool*rate, hAmt=pool*hurdle;
+    const above=Math.max(0,total-hAmt);
+    return hAmt+above*0.50;
+  }
+  const debtRet=
+    mdRet(debtAlloc*0.25,MICRO_RATE,MICRO_HURDLE)+
+    mdRet(debtAlloc*0.25,homeRate,homeHurdle)+
+    mdRet(debtAlloc*0.50,BOND_RATE,BOND_HURDLE);
+
+  const totalReturn=peRealized+hedgeRet+debtRet;
+  const roi=totalReturn/alloc*100; // ROI always vs original allocation
+  return{peRealized,hedgeRet,debtRet,totalReturn,roi,peUnrealized,base};
+}
+
+function renderSimulator(){
+  const{prime,pegrow,hh,hm,hlRate}=inputs();
+  const profiles=['High','Medium','Low'];
+  const pColors={High:'var(--pu)',Medium:'var(--gr)',Low:'var(--am)'};
+  const pDesc={
+    High:  'PE 50% · Hedge 35% · Debt 15% — Hedge: 60% high / 30% med / 10% conservative',
+    Medium:'PE 25% · Hedge 50% · Debt 25% — Hedge: 20% high / 50% med / 30% conservative',
+    Low:   'PE 15% · Hedge 15% · Debt 70% — Hedge: 0% high / 30% med / 70% conservative',
+  };
+  let html='';
+  profiles.forEach(prof=>{
+    html+=`<div class="sim-profile">
+      <div class="sim-profile-hdr">
+        <span style="font-size:12px;font-weight:500;color:${pColors[prof]};text-transform:uppercase;letter-spacing:.06em">${prof} risk profile</span>
+        <span style="font-size:10px;color:var(--text3)">${pDesc[prof]}</span>
+      </div>
+      <div style="overflow-x:auto"><table style="min-width:940px;margin-bottom:6px">
+        <thead><tr>
+          <th style="text-align:left;min-width:150px">Member · Allocation</th>
+          <th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th>
+          <th>Q5</th><th>Q6</th><th>Q7</th><th>Q8</th>
+          <th style="border-left:1.5px solid var(--border2)">Yr 1</th>
+          <th>Yr 2</th><th>Yr 3</th><th>Yr 4</th><th>Yr 5</th>
+        </tr></thead><tbody>`;
+
+    SIM_MEMBERS.forEach((mem,mi)=>{
+      const annual=[];
+      for(let y=1;y<=5;y++) annual.push(memberAnnualReturn(mem.alloc,prof,y,pegrow,hh,hm,hlRate,prime));
+      const quarters=[];
+      for(let q=1;q<=8;q++) quarters.push(annual[Math.ceil(q/4)-1].totalReturn/4);
+      html+=`<tr class="${mi%2===1?'hl':''}">
+        <td style="text-align:left;font-family:var(--font)">
+          <span style="font-weight:500;color:${mem.color}">${mem.label}</span>
+          <span style="color:var(--text3);font-size:10px;margin-left:5px">${fmt(mem.alloc)}</span>
+        </td>`;
+      quarters.forEach(q=>{html+=`<td style="color:var(--gr)">${fmt(q)}</td>`;});
+      annual.forEach((a,yi)=>{
+        html+=`<td style="border-left:${yi===0?'1.5px solid var(--border2)':'none'};color:var(--gr)">
+          ${fmt(a.totalReturn)}<br><span style="font-size:9px;color:var(--text3)">${a.roi.toFixed(1)}% ROI</span></td>`;
+      });
+      html+=`</tr>`;
+    });
+
+    // Totals row
+    html+=`<tr style="border-top:1px solid var(--border2)">
+      <td style="text-align:left;font-family:var(--font);font-weight:500;color:var(--text2)">All 4 combined</td>`;
+    for(let q=1;q<=8;q++){
+      const y=Math.ceil(q/4);
+      const tot=SIM_MEMBERS.reduce((s,m)=>s+memberAnnualReturn(m.alloc,prof,y,pegrow,hh,hm,hlRate,prime).totalReturn/4,0);
+      html+=`<td style="font-weight:500;color:var(--gr)">${fmt(tot)}</td>`;
+    }
+    for(let y=1;y<=5;y++){
+      const tot=SIM_MEMBERS.reduce((s,m)=>s+memberAnnualReturn(m.alloc,prof,y,pegrow,hh,hm,hlRate,prime).totalReturn,0);
+      html+=`<td style="font-weight:500;color:var(--gr);border-left:${y===1?'1.5px solid var(--border2)':'none'}">${fmt(tot)}</td>`;
+    }
+    html+=`</tr></tbody></table></div>`;
+
+    // 5-yr summary cards
+    html+=`<div class="sim-cards">`;
+    SIM_MEMBERS.forEach(mem=>{
+      const cumRet=[1,2,3,4,5].reduce((s,y)=>s+memberAnnualReturn(mem.alloc,prof,y,pegrow,hh,hm,hlRate,prime).totalReturn,0);
+      const a5=memberAnnualReturn(mem.alloc,prof,5,pegrow,hh,hm,hlRate,prime);
+      html+=`<div class="sim-card" style="border-left:3px solid ${mem.color}">
+        <div style="font-size:10px;font-weight:500;color:${mem.color};margin-bottom:5px">${mem.label} · ${fmt(mem.alloc)}</div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:1px">5-yr cumulative return</div>
+        <div style="font-size:20px;font-weight:400;font-family:'DM Mono',monospace;color:var(--gr);letter-spacing:-.01em">${fmt(cumRet)}</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:4px">Yr5 annual ROI: ${a5.roi.toFixed(1)}%</div>
+        <div style="font-size:10px;color:var(--bl);margin-top:1px">+ ${fmt(a5.peUnrealized)} unrealized PE</div>
+      </div>`;
+    });
+    html+=`</div></div>`;
+  });
+  const el=g('simsec');
+  if(el) el.innerHTML=html;
+}
+
+// ── Member slider logic ───────────────────────────────────────────────────────
+function updateMemberSlider(){
+  const idx=parseInt(g('memberslider').value);
+  selM=memberFromIdx(idx);
+  g('memberval').textContent=selM.toLocaleString()+' members';
+  g('membersub').textContent=memberSubLabel(selM);
+}
+g('memberslider').max=MAX_IDX;
+g('memberslider').addEventListener('input',()=>{updateMemberSlider();render();renderSimulator();});
+
+// ── Other slider listeners ────────────────────────────────────────────────────
+function updateSliderLabels(){
+  g('yrv').textContent='Yr '+g('yr').value;
+  const co=parseFloat(g('cfuhaoverride').value)||0;
+  g('cfuhaov').textContent=co>0?fmt(co):'Auto';
+  g('primev').textContent=parseFloat(g('prime').value).toFixed(2)+'%';
+  g('pegrowv').textContent=g('pegrow').value+'%';
+  g('mmcyclev').textContent=g('mmcycle').value+'d';
+  g('hhv').textContent=parseFloat(g('hh').value).toFixed(1)+'%';
+  g('hmv').textContent=parseFloat(g('hm').value).toFixed(1)+'%';
+  g('hlv').textContent=parseFloat(g('hl').value).toFixed(1)+'%';
+  const bn=parseFloat(g('burn').value);
+  g('burnv').textContent='$'+(bn/1e6).toFixed(1)+'M';
+  const fl=parseFloat(g('opexfloor').value);
+  g('opexfloorv').textContent=fl>=1e6?'$'+(fl/1e6).toFixed(1)+'M':'$'+(fl/1e3).toFixed(0)+'K';
+}
+['yr','cfuhaoverride','prime','pegrow','mmcycle','hh','hm','hl','burn','opexfloor'].forEach(id=>{
+  g(id).addEventListener('input',()=>{updateSliderLabels();render();renderSimulator();});
+});
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+updateMemberSlider();
+render();
+renderSimulator();
+</script>
+</body>
+</html>
